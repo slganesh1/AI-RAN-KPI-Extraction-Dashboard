@@ -1,0 +1,251 @@
+version: "3.9"
+
+services:
+  # ─── Databases ────────────────────────────────────────────────────
+  influxdb:
+    image: influxdb:2.7
+    container_name: ran_influxdb
+    ports:
+      - "8086:8086"
+    environment:
+      DOCKER_INFLUXDB_INIT_MODE: setup
+      DOCKER_INFLUXDB_INIT_USERNAME: admin
+      DOCKER_INFLUXDB_INIT_PASSWORD: ranpassword123
+      DOCKER_INFLUXDB_INIT_ORG: ran-org
+      DOCKER_INFLUXDB_INIT_BUCKET: ran_kpis
+      DOCKER_INFLUXDB_INIT_ADMIN_TOKEN: ran-super-secret-token
+    volumes:
+      - influxdb_data:/var/lib/influxdb2
+    networks:
+      - ran_network
+
+  postgres:
+    image: postgres:15
+    container_name: ran_postgres
+    ports:
+      - "5434:5432"
+    environment:
+      POSTGRES_USER: ranuser
+      POSTGRES_PASSWORD: ranpassword123
+      POSTGRES_DB: ran_dashboard
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./backend/db/init.sql:/docker-entrypoint-initdb.d/init.sql
+    networks:
+      - ran_network
+
+  redis:
+    image: redis:7-alpine
+    container_name: ran_redis
+    ports:
+      - "6380:6379"
+    networks:
+      - ran_network
+
+  # ─── Kafka ────────────────────────────────────────────────────────
+  zookeeper:
+    image: confluentinc/cp-zookeeper:7.5.0
+    container_name: ran_zookeeper
+    environment:
+      ZOOKEEPER_CLIENT_PORT: 2181
+      ZOOKEEPER_TICK_TIME: 2000
+    networks:
+      - ran_network
+
+  kafka:
+    image: confluentinc/cp-kafka:7.5.0
+    container_name: ran_kafka
+    ports:
+      - "9092:9092"
+    depends_on:
+      - zookeeper
+    environment:
+      KAFKA_BROKER_ID: 1
+      KAFKA_ZOOKEEPER_CONNECT: zookeeper:2181
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:29092,PLAINTEXT_HOST://localhost:9092
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT:PLAINTEXT,PLAINTEXT_HOST:PLAINTEXT
+      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "true"
+    networks:
+      - ran_network
+
+  kafka-ui:
+    image: provectuslabs/kafka-ui:latest
+    container_name: ran_kafka_ui
+    ports:
+      - "8081:8080"
+    depends_on:
+      - kafka
+    environment:
+      KAFKA_CLUSTERS_0_NAME: ran-cluster
+      KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: kafka:29092
+    networks:
+      - ran_network
+
+  # ─── Telegraf (Kafka → InfluxDB bridge) ──────────────────────────
+  telegraf:
+    image: telegraf:1.30
+    container_name: ran_telegraf
+    depends_on:
+      - kafka
+      - influxdb
+    volumes:
+      - ./telegraf/telegraf.conf:/etc/telegraf/telegraf.conf:ro
+    networks:
+      - ran_network
+
+  # ─── MLflow ───────────────────────────────────────────────────────
+  mlflow:
+    image: ghcr.io/mlflow/mlflow:v2.11.1
+    container_name: ran_mlflow
+    ports:
+      - "5001:5000"
+    command: mlflow server --host 0.0.0.0 --backend-store-uri sqlite:///mlflow.db --default-artifact-root /mlruns
+    volumes:
+      - mlflow_data:/mlruns
+    networks:
+      - ran_network
+
+  # ─── Prometheus ───────────────────────────────────────────────────
+  prometheus:
+    image: prom/prometheus:v2.51.2
+    container_name: ran_prometheus
+    ports:
+      - "9090:9090"
+    command:
+      - "--config.file=/etc/prometheus/prometheus.yml"
+      - "--storage.tsdb.path=/prometheus"
+      - "--storage.tsdb.retention.time=15d"
+      - "--web.enable-lifecycle"
+    volumes:
+      - ./monitoring/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus_data:/prometheus
+    depends_on:
+      - backend
+    networks:
+      - ran_network
+
+  # ─── Jaeger (all-in-one, OTLP + UI) ──────────────────────────────
+  jaeger:
+    image: jaegertracing/all-in-one:1.56
+    container_name: ran_jaeger
+    ports:
+      - "16686:16686"   # Jaeger UI
+      - "4317:4317"     # OTLP gRPC
+      - "4318:4318"     # OTLP HTTP  ← backend sends here
+    environment:
+      COLLECTOR_OTLP_ENABLED: "true"
+      SPAN_STORAGE_TYPE: memory    # swap to badger/cassandra for prod
+    networks:
+      - ran_network
+
+  # ─── Grafana ──────────────────────────────────────────────────────
+  grafana:
+    image: grafana/grafana:10.3.1
+    container_name: ran_grafana
+    ports:
+      - "3001:3000"
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: ranpassword123
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+      GF_SECURITY_ALLOW_EMBEDDING: "true"
+      GF_SECURITY_COOKIE_SAMESITE: disabled
+      GF_INSTALL_PLUGINS: ""
+    volumes:
+      - grafana_data:/var/lib/grafana
+      - ./grafana/provisioning:/etc/grafana/provisioning
+      - ./grafana/dashboards:/var/lib/grafana/dashboards
+    depends_on:
+      - influxdb
+      - prometheus
+      - jaeger
+    networks:
+      - ran_network
+
+  # ─── MinIO (raw file archive) ────────────────────────────────────
+  minio:
+    image: minio/minio:latest
+    container_name: ran_minio
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    environment:
+      MINIO_ROOT_USER: ranminioadmin
+      MINIO_ROOT_PASSWORD: ranminiopassword
+    command: server /data --console-address ":9001"
+    volumes:
+      - minio_data:/data
+    networks:
+      - ran_network
+
+  # ─── Backend ──────────────────────────────────────────────────────
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: ran_backend
+    ports:
+      - "8000:8000"
+      - "1620:1620/udp"   # SNMP trap receiver (maps host 1620 → container 1620)
+    depends_on:
+      - influxdb
+      - postgres
+      - redis
+      - kafka
+      - jaeger
+    environment:
+      - INFLUXDB_URL=http://influxdb:8086
+      - INFLUXDB_TOKEN=ran-super-secret-token
+      - INFLUXDB_ORG=ran-org
+      - INFLUXDB_BUCKET=ran_kpis
+      - POSTGRES_URL=postgresql://ranuser:ranpassword123@postgres:5432/ran_dashboard
+      - REDIS_URL=redis://redis:6379
+      - KAFKA_BOOTSTRAP=kafka:29092
+      - MLFLOW_TRACKING_URI=http://mlflow:5000
+      - SECRET_KEY=ran-jwt-secret-key-change-in-prod
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
+      # Observability
+      - OTEL_EXPORTER_OTLP_ENDPOINT=http://jaeger:4318
+      - LOG_LEVEL=INFO
+      - LOG_JSON=true
+      - ENVIRONMENT=development
+    volumes:
+      - ./backend:/app
+      - ./data:/app/data
+      - ./data/watch/ericsson:/app/data/watch/ericsson
+      - ./data/watch/nokia:/app/data/watch/nokia
+      - ./data/watch/huawei:/app/data/watch/huawei
+    networks:
+      - ran_network
+
+  # ─── Frontend ─────────────────────────────────────────────────────
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: ran_frontend
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend
+    environment:
+      - VITE_API_URL=http://localhost:8000
+      - VITE_GRAFANA_URL=http://localhost:3001
+    networks:
+      - ran_network
+
+volumes:
+  influxdb_data:
+  postgres_data:
+  mlflow_data:
+  grafana_data:
+  minio_data:
+  prometheus_data:
+
+networks:
+  ran_network:
+    driver: bridge

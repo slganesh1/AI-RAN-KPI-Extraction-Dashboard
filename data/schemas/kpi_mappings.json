@@ -1,0 +1,275 @@
+{
+  "kpi_registry": {
+    "handover_failure_rate": {
+      "display_name": "Handover Failure Rate",
+      "category": "mobility",
+      "unit": "%",
+      "threshold_warning": 3.0,
+      "threshold_critical": 5.0,
+      "direction": "lower_is_better",
+      "vendor_counters": {
+        "ericsson": { "counter": "pmHoExeFailPct" },
+        "nokia":    { "counter": "HO_EXEC_FAIL_RATE" },
+        "huawei":   { "counter": "HO.ExecFailRate" }
+      }
+    },
+    "handover_latency_ms": {
+      "display_name": "Handover Latency",
+      "category": "mobility",
+      "unit": "ms",
+      "threshold_warning": 50,
+      "threshold_critical": 100,
+      "direction": "lower_is_better",
+      "vendor_counters": {
+        "ericsson": { "counter": "pmHoExeDurAvg" },
+        "nokia":    { "counter": "HO_EXEC_DURATION" },
+        "huawei":   { "counter": "HO.ExecDelay" }
+      }
+    },
+    "rsrp_dbm": {
+      "display_name": "RSRP",
+      "category": "coverage",
+      "unit": "dBm",
+      "threshold_warning": -100,
+      "threshold_critical": -110,
+      "direction": "higher_is_better",
+      "vendor_counters": {
+        "ericsson": { "counter": "pmRsrpPuschBased" },
+        "nokia":    { "counter": "RSRP_LEVEL_AVG" },
+        "huawei":   { "counter": "RF.rsrpAvg" }
+      }
+    },
+    "sinr_db": {
+      "display_name": "SINR",
+      "category": "coverage",
+      "unit": "dB",
+      "threshold_warning": 5,
+      "threshold_critical": 0,
+      "direction": "higher_is_better",
+      "vendor_counters": {
+        "ericsson": { "counter": "pmSinrPuschBased" },
+        "nokia":    { "counter": "SINR_LEVEL_AVG" },
+        "huawei":   { "counter": "RF.sinrAvg" }
+      }
+    },
+    "prb_utilization_pct": {
+      "display_name": "PRB Utilization",
+      "category": "capacity",
+      "unit": "%",
+      "threshold_warning": 70,
+      "threshold_critical": 85,
+      "direction": "lower_is_better",
+      "vendor_counters": {
+        "ericsson": { "counter": "pmPrbUsedDlPct" },
+        "nokia":    { "counter": "PRB_UTIL_DL" },
+        "huawei":   { "counter": "RRU.PrbUsedDlPct" }
+      }
+    },
+    "spectral_efficiency_bps_hz": {
+      "display_name": "Spectral Efficiency",
+      "category": "capacity",
+      "unit": "bps/Hz",
+      "threshold_warning": 2.0,
+      "threshold_critical": 1.5,
+      "direction": "higher_is_better",
+      "vendor_counters": {
+        "ericsson": { "counter": "pmMacSeDl" },
+        "nokia":    { "counter": "MAC_SE_DL" },
+        "huawei":   { "counter": "SE.DL" }
+      }
+    },
+    "user_throughput_dl_mbps": {
+      "display_name": "DL User Throughput",
+      "category": "capacity",
+      "unit": "Mbps",
+      "threshold_warning": 10,
+      "threshold_critical": 5,
+      "direction": "higher_is_better",
+      "vendor_counters": {
+        "ericsson": { "counter": "pmPdcpThroughputDlMbps" },
+        "nokia":    { "counter": "TPUT_DL_MBPS" },
+        "huawei":   { "counter": "PDCP.ThroughputDl" }
+      }
+    },
+    "cssr_pct": {
+      "display_name": "Call Setup Success Rate",
+      "category": "reliability",
+      "unit": "%",
+      "threshold_warning": 98.0,
+      "threshold_critical": 95.0,
+      "direction": "higher_is_better",
+      "vendor_counters": {
+        "ericsson": { "counter": "pmRrcConnEstabSuccPct" },
+        "nokia":    { "counter": "RRC_SETUP_SUCC_RATE" },
+        "huawei":   { "counter": "RRC.SetupSuccRate" }
+      }
+    },
+    "drop_call_rate_pct": {
+      "display_name": "Drop Call Rate",
+      "category": "reliability",
+      "unit": "%",
+      "threshold_warning": 0.5,
+      "threshold_critical": 1.0,
+      "direction": "lower_is_better",
+      "vendor_counters": {
+        "ericsson": { "counter": "pmErabRelAbnPct" },
+        "nokia":    { "counter": "ERAB_DROP_RATE" },
+        "huawei":   { "counter": "ERAB.AbnRelRate" }
+      }
+    },
+    "bler_pct": {
+      "display_name": "Block Error Rate (BLER)",
+      "category": "quality",
+      "unit": "%",
+      "threshold_warning": 10,
+      "threshold_critical": 20,
+      "direction": "lower_is_better",
+      "vendor_counters": {
+        "ericsson": { "counter": "pmBlerDl" },
+        "nokia":    { "counter": "BLER_DL" },
+        "huawei":   { "counter": "HARQ.BlerDl" }
+      }
+    },
+    "harq_retx_rate_pct": {
+      "display_name": "HARQ Retransmission Rate",
+      "category": "quality",
+      "unit": "%",
+      "threshold_warning": 15,
+      "threshold_critical": 25,
+      "direction": "lower_is_better",
+      "vendor_counters": {
+        "ericsson": { "counter": "pmHarqRetxDlPct" },
+        "nokia":    { "counter": "HARQ_RETX_RATE" },
+        "huawei":   { "counter": "HARQ.RetxRateDl" }
+      }
+    },
+    "rlc_retx_rate_pct": {
+      "display_name": "RLC Retransmission Rate",
+      "category": "quality",
+      "unit": "%",
+      "threshold_warning": 1.0,
+      "threshold_critical": 2.0,
+      "direction": "lower_is_better",
+      "vendor_counters": {
+        "ericsson": { "counter": "pmRlcRetxDlPct" },
+        "nokia":    { "counter": "RLC_RETX_RATE" },
+        "huawei":   { "counter": "RLC.RetxRateDl" }
+      }
+    },
+    "volte_mos_score": {
+      "display_name": "VoLTE MOS Score",
+      "category": "qoe",
+      "unit": "score",
+      "threshold_warning": 3.5,
+      "threshold_critical": 3.0,
+      "direction": "higher_is_better",
+      "vendor_counters": {
+        "ericsson": { "counter": "pmVolteMos" },
+        "nokia":    { "counter": "VOLTE_MOS" },
+        "huawei":   { "counter": "VoLTE.MOS" }
+      }
+    },
+    "video_buffering_rate_pct": {
+      "display_name": "Video Buffering Rate",
+      "category": "qoe",
+      "unit": "%",
+      "threshold_warning": 2.0,
+      "threshold_critical": 5.0,
+      "direction": "lower_is_better",
+      "vendor_counters": {
+        "ericsson": { "counter": "pmVideoBuffRatePct" },
+        "nokia":    { "counter": "VIDEO_BUFF_RATE" },
+        "huawei":   { "counter": "Video.BuffRate" }
+      }
+    },
+    "cell_availability_pct": {
+      "display_name": "Cell Availability",
+      "category": "reliability",
+      "unit": "%",
+      "threshold_warning": 99.5,
+      "threshold_critical": 99.0,
+      "direction": "higher_is_better",
+      "vendor_counters": {
+        "ericsson": { "counter": "pmCellAvailPct" },
+        "nokia":    { "counter": "CELL_AVAIL_RATE" },
+        "huawei":   { "counter": "Cell.AvailRate" }
+      }
+    }
+  },
+  "correlation_rules": [
+    {
+      "id": "CONGESTION",
+      "name": "Cell Congestion",
+      "severity": "critical",
+      "conditions": {
+        "sinr_db": { "operator": "<", "value": 5 },
+        "prb_utilization_pct": { "operator": ">", "value": 80 }
+      },
+      "diagnosis": "Network congestion detected — high PRB usage degrading SINR",
+      "recommendations": [
+        "Check neighboring cell load and trigger load balancing",
+        "Review carrier aggregation configuration",
+        "Consider adding small cells or adjusting antenna tilt"
+      ]
+    },
+    {
+      "id": "COVERAGE_ISSUE",
+      "name": "Coverage Hole",
+      "severity": "major",
+      "conditions": {
+        "bler_pct": { "operator": ">", "value": 10 },
+        "harq_retx_rate_pct": { "operator": ">", "value": 15 }
+      },
+      "diagnosis": "Coverage hole or poor RF conditions — high BLER with excessive HARQ retransmissions",
+      "recommendations": [
+        "Check antenna tilt and azimuth for target sector",
+        "Review neighbor cell list and handover parameters",
+        "Consider adding coverage layer (e.g. 800 MHz band)"
+      ]
+    },
+    {
+      "id": "RADIO_INSTABILITY",
+      "name": "Radio Link Instability",
+      "severity": "major",
+      "conditions": {
+        "rlc_retx_rate_pct": { "operator": ">", "value": 1.0 }
+      },
+      "diagnosis": "Radio link instability — elevated RLC retransmissions suggest interference or mobility issues",
+      "recommendations": [
+        "Check for interference sources in the sector",
+        "Review UE mobility patterns and HO thresholds",
+        "Audit RLC timer configurations"
+      ]
+    },
+    {
+      "id": "HO_WEAK_SIGNAL",
+      "name": "Handover Failure — Weak Signal",
+      "severity": "critical",
+      "conditions": {
+        "handover_failure_rate": { "operator": ">", "value": 5 },
+        "rsrp_dbm": { "operator": "<", "value": -110 }
+      },
+      "diagnosis": "Handover failing due to weak source or target cell coverage",
+      "recommendations": [
+        "Adjust A3 offset and time-to-trigger for HO events",
+        "Review neighbor list completeness",
+        "Check target cell coverage and power settings"
+      ]
+    },
+    {
+      "id": "VOLTE_DEGRADATION",
+      "name": "VoLTE Quality Degradation",
+      "severity": "major",
+      "conditions": {
+        "volte_mos_score": { "operator": "<", "value": 3.5 },
+        "bler_pct": { "operator": ">", "value": 5 }
+      },
+      "diagnosis": "VoLTE quality degraded — poor radio conditions affecting QCI-1 bearer",
+      "recommendations": [
+        "Prioritize QCI-1 scheduling",
+        "Check VoLTE dedicated bearer configuration",
+        "Review uplink power control settings"
+      ]
+    }
+  ]
+}

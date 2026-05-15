@@ -1,0 +1,408 @@
+{
+  "id": null,
+  "uid": "ran-kpi-main",
+  "title": "AI-RAN KPI Dashboard",
+  "tags": ["ran", "kpi", "telecom"],
+  "timezone": "browser",
+  "schemaVersion": 38,
+  "version": 3,
+  "refresh": "30s",
+  "time": { "from": "now-24h", "to": "now" },
+  "timepicker": { "refresh_intervals": ["10s","30s","1m","5m"] },
+  "panels": [
+
+    {
+      "id": 1,
+      "title": "RSRP (dBm) — avg per vendor",
+      "type": "timeseries",
+      "gridPos": { "x": 0, "y": 0, "w": 12, "h": 8 },
+      "datasource": { "type": "influxdb", "uid": "PCB376ADFC39AAFA3" },
+      "targets": [{
+        "refId": "A",
+        "datasource": { "type": "influxdb", "uid": "PCB376ADFC39AAFA3" },
+        "query": "from(bucket: \"ran_kpis\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r[\"_measurement\"] == \"ran_kpi\")\n  |> filter(fn: (r) => r[\"kpi_name\"] == \"rsrp_dbm\")\n  |> aggregateWindow(every: v.windowPeriod, fn: mean, createEmpty: false)\n  |> group(columns: [\"vendor\"])\n  |> map(fn: (r) => ({r with _field: r.vendor}))"
+      }],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "dBm",
+          "color": { "mode": "palette-classic" },
+          "custom": { "lineWidth": 2, "fillOpacity": 25, "gradientMode": "opacity", "drawStyle": "line", "lineInterpolation": "smooth", "showPoints": "auto", "spanNulls": true },
+          "thresholds": { "mode": "absolute", "steps": [
+            { "color": "red", "value": null },
+            { "color": "orange", "value": -110 },
+            { "color": "yellow", "value": -100 },
+            { "color": "green", "value": -90 }
+          ]}
+        }
+      },
+      "options": { "tooltip": { "mode": "multi", "sort": "desc" }, "legend": { "displayMode": "table", "placement": "bottom" } }
+    },
+
+    {
+      "id": 2,
+      "title": "SINR (dB) — avg per vendor",
+      "type": "timeseries",
+      "gridPos": { "x": 12, "y": 0, "w": 12, "h": 8 },
+      "datasource": { "type": "influxdb", "uid": "PCB376ADFC39AAFA3" },
+      "targets": [{
+        "refId": "A",
+        "datasource": { "type": "influxdb", "uid": "PCB376ADFC39AAFA3" },
+        "query": "from(bucket: \"ran_kpis\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r[\"_measurement\"] == \"ran_kpi\")\n  |> filter(fn: (r) => r[\"kpi_name\"] == \"sinr_db\")\n  |> aggregateWindow(every: v.windowPeriod, fn: mean, createEmpty: false)\n  |> group(columns: [\"vendor\"])\n  |> map(fn: (r) => ({r with _field: r.vendor}))"
+      }],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "dB",
+          "color": { "mode": "palette-classic" },
+          "custom": { "lineWidth": 2, "fillOpacity": 25, "gradientMode": "opacity", "drawStyle": "line", "lineInterpolation": "smooth", "showPoints": "auto", "spanNulls": true },
+          "thresholds": { "mode": "absolute", "steps": [
+            { "color": "red", "value": null },
+            { "color": "orange", "value": 0 },
+            { "color": "yellow", "value": 5 },
+            { "color": "green", "value": 10 }
+          ]}
+        }
+      },
+      "options": { "tooltip": { "mode": "multi", "sort": "desc" }, "legend": { "displayMode": "table", "placement": "bottom" } }
+    },
+
+    {
+      "id": 3,
+      "title": "PRB Utilization (%) — avg per vendor",
+      "type": "timeseries",
+      "gridPos": { "x": 0, "y": 8, "w": 12, "h": 8 },
+      "datasource": { "type": "influxdb", "uid": "PCB376ADFC39AAFA3" },
+      "targets": [{
+        "refId": "A",
+        "datasource": { "type": "influxdb", "uid": "PCB376ADFC39AAFA3" },
+        "query": "from(bucket: \"ran_kpis\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r[\"_measurement\"] == \"ran_kpi\")\n  |> filter(fn: (r) => r[\"kpi_name\"] == \"prb_utilization_pct\")\n  |> aggregateWindow(every: v.windowPeriod, fn: mean, createEmpty: false)\n  |> group(columns: [\"vendor\"])\n  |> map(fn: (r) => ({r with _field: r.vendor}))"
+      }],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "min": 0, "max": 100,
+          "color": { "mode": "palette-classic" },
+          "custom": { "lineWidth": 0, "fillOpacity": 80, "drawStyle": "bars", "barMaxWidth": 10, "showPoints": "never", "spanNulls": false },
+          "thresholds": { "mode": "absolute", "steps": [
+            { "color": "green", "value": null },
+            { "color": "yellow", "value": 70 },
+            { "color": "red", "value": 85 }
+          ]}
+        }
+      },
+      "options": { "tooltip": { "mode": "multi" }, "legend": { "displayMode": "table", "placement": "bottom" } }
+    },
+
+    {
+      "id": 4,
+      "title": "DL Throughput (Mbps) — avg per vendor",
+      "type": "timeseries",
+      "gridPos": { "x": 12, "y": 8, "w": 12, "h": 8 },
+      "datasource": { "type": "influxdb", "uid": "PCB376ADFC39AAFA3" },
+      "targets": [{
+        "refId": "A",
+        "datasource": { "type": "influxdb", "uid": "PCB376ADFC39AAFA3" },
+        "query": "from(bucket: \"ran_kpis\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r[\"_measurement\"] == \"ran_kpi\")\n  |> filter(fn: (r) => r[\"kpi_name\"] == \"user_throughput_dl_mbps\")\n  |> aggregateWindow(every: v.windowPeriod, fn: mean, createEmpty: false)\n  |> group(columns: [\"vendor\"])\n  |> map(fn: (r) => ({r with _field: r.vendor}))"
+      }],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "Mbps",
+          "color": { "mode": "palette-classic" },
+          "custom": { "lineWidth": 0, "fillOpacity": 80, "drawStyle": "bars", "barMaxWidth": 10, "showPoints": "never", "spanNulls": false }
+        }
+      },
+      "options": { "tooltip": { "mode": "multi" }, "legend": { "displayMode": "table", "placement": "bottom" } }
+    },
+
+    {
+      "id": 5,
+      "title": "Drop Call Rate (%) — avg per vendor",
+      "type": "timeseries",
+      "gridPos": { "x": 0, "y": 16, "w": 12, "h": 8 },
+      "datasource": { "type": "influxdb", "uid": "PCB376ADFC39AAFA3" },
+      "targets": [{
+        "refId": "A",
+        "datasource": { "type": "influxdb", "uid": "PCB376ADFC39AAFA3" },
+        "query": "from(bucket: \"ran_kpis\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r[\"_measurement\"] == \"ran_kpi\")\n  |> filter(fn: (r) => r[\"kpi_name\"] == \"drop_call_rate_pct\")\n  |> aggregateWindow(every: v.windowPeriod, fn: mean, createEmpty: false)\n  |> group(columns: [\"vendor\"])\n  |> map(fn: (r) => ({r with _field: r.vendor}))"
+      }],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "color": { "mode": "palette-classic" },
+          "custom": { "lineWidth": 2, "fillOpacity": 20, "gradientMode": "opacity", "drawStyle": "line", "lineInterpolation": "stepAfter", "showPoints": "auto", "spanNulls": true },
+          "thresholds": { "mode": "absolute", "steps": [
+            { "color": "green", "value": null },
+            { "color": "yellow", "value": 0.5 },
+            { "color": "red", "value": 1.0 }
+          ]}
+        }
+      },
+      "options": { "tooltip": { "mode": "multi" }, "legend": { "displayMode": "table", "placement": "bottom" } }
+    },
+
+    {
+      "id": 6,
+      "title": "CSSR % — avg per vendor",
+      "type": "timeseries",
+      "gridPos": { "x": 12, "y": 16, "w": 12, "h": 8 },
+      "datasource": { "type": "influxdb", "uid": "PCB376ADFC39AAFA3" },
+      "targets": [{
+        "refId": "A",
+        "datasource": { "type": "influxdb", "uid": "PCB376ADFC39AAFA3" },
+        "query": "from(bucket: \"ran_kpis\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r[\"_measurement\"] == \"ran_kpi\")\n  |> filter(fn: (r) => r[\"kpi_name\"] == \"cssr_pct\")\n  |> aggregateWindow(every: v.windowPeriod, fn: mean, createEmpty: false)\n  |> group(columns: [\"vendor\"])\n  |> map(fn: (r) => ({r with _field: r.vendor}))"
+      }],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "min": 90, "max": 100,
+          "color": { "mode": "palette-classic" },
+          "custom": { "lineWidth": 2, "fillOpacity": 25, "gradientMode": "opacity", "drawStyle": "line", "lineInterpolation": "smooth", "showPoints": "auto", "spanNulls": true },
+          "thresholds": { "mode": "absolute", "steps": [
+            { "color": "red", "value": null },
+            { "color": "yellow", "value": 95 },
+            { "color": "green", "value": 98 }
+          ]}
+        }
+      },
+      "options": { "tooltip": { "mode": "multi" }, "legend": { "displayMode": "table", "placement": "bottom" } }
+    },
+
+    {
+      "id": 7,
+      "title": "HO Failure Rate — avg per vendor",
+      "type": "timeseries",
+      "gridPos": { "x": 0, "y": 24, "w": 12, "h": 8 },
+      "datasource": { "type": "influxdb", "uid": "PCB376ADFC39AAFA3" },
+      "targets": [{
+        "refId": "A",
+        "datasource": { "type": "influxdb", "uid": "PCB376ADFC39AAFA3" },
+        "query": "from(bucket: \"ran_kpis\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r[\"_measurement\"] == \"ran_kpi\")\n  |> filter(fn: (r) => r[\"kpi_name\"] == \"handover_failure_rate\")\n  |> aggregateWindow(every: v.windowPeriod, fn: mean, createEmpty: false)\n  |> group(columns: [\"vendor\"])\n  |> map(fn: (r) => ({r with _field: r.vendor}))"
+      }],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "color": { "mode": "palette-classic" },
+          "custom": { "lineWidth": 0, "fillOpacity": 80, "drawStyle": "bars", "barMaxWidth": 10, "showPoints": "never", "spanNulls": false }
+        }
+      },
+      "options": { "tooltip": { "mode": "multi" }, "legend": { "displayMode": "table", "placement": "bottom" } }
+    },
+
+    {
+      "id": 8,
+      "title": "VoLTE MOS Score — avg per vendor",
+      "type": "timeseries",
+      "gridPos": { "x": 12, "y": 24, "w": 12, "h": 8 },
+      "datasource": { "type": "influxdb", "uid": "PCB376ADFC39AAFA3" },
+      "targets": [{
+        "refId": "A",
+        "datasource": { "type": "influxdb", "uid": "PCB376ADFC39AAFA3" },
+        "query": "from(bucket: \"ran_kpis\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r[\"_measurement\"] == \"ran_kpi\")\n  |> filter(fn: (r) => r[\"kpi_name\"] == \"volte_mos_score\")\n  |> aggregateWindow(every: v.windowPeriod, fn: mean, createEmpty: false)\n  |> group(columns: [\"vendor\"])\n  |> map(fn: (r) => ({r with _field: r.vendor}))"
+      }],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 1, "max": 5,
+          "color": { "mode": "palette-classic" },
+          "custom": { "lineWidth": 2, "fillOpacity": 25, "gradientMode": "opacity", "drawStyle": "line", "lineInterpolation": "smooth", "showPoints": "auto", "spanNulls": true },
+          "thresholds": { "mode": "absolute", "steps": [
+            { "color": "red", "value": null },
+            { "color": "yellow", "value": 3 },
+            { "color": "green", "value": 4 }
+          ]}
+        }
+      },
+      "options": { "tooltip": { "mode": "multi" }, "legend": { "displayMode": "table", "placement": "bottom" } }
+    },
+
+    {
+      "id": 9,
+      "title": "Current SINR — stat (last 1h avg)",
+      "type": "stat",
+      "gridPos": { "x": 0, "y": 32, "w": 6, "h": 4 },
+      "datasource": { "type": "influxdb", "uid": "PCB376ADFC39AAFA3" },
+      "targets": [{
+        "refId": "A",
+        "datasource": { "type": "influxdb", "uid": "PCB376ADFC39AAFA3" },
+        "query": "from(bucket: \"ran_kpis\")\n  |> range(start: -1h)\n  |> filter(fn: (r) => r[\"_measurement\"] == \"ran_kpi\")\n  |> filter(fn: (r) => r[\"kpi_name\"] == \"sinr_db\")\n  |> mean()\n  |> group()"
+      }],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "dB",
+          "thresholds": { "mode": "absolute", "steps": [
+            { "color": "red", "value": null },
+            { "color": "yellow", "value": 5 },
+            { "color": "green", "value": 10 }
+          ]},
+          "color": { "mode": "thresholds" }
+        }
+      },
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"] }, "colorMode": "background", "graphMode": "none", "textMode": "value_and_name" }
+    },
+
+    {
+      "id": 10,
+      "title": "Current RSRP — stat (last 1h avg)",
+      "type": "stat",
+      "gridPos": { "x": 6, "y": 32, "w": 6, "h": 4 },
+      "datasource": { "type": "influxdb", "uid": "PCB376ADFC39AAFA3" },
+      "targets": [{
+        "refId": "A",
+        "datasource": { "type": "influxdb", "uid": "PCB376ADFC39AAFA3" },
+        "query": "from(bucket: \"ran_kpis\")\n  |> range(start: -1h)\n  |> filter(fn: (r) => r[\"_measurement\"] == \"ran_kpi\")\n  |> filter(fn: (r) => r[\"kpi_name\"] == \"rsrp_dbm\")\n  |> mean()\n  |> group()"
+      }],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "dBm",
+          "thresholds": { "mode": "absolute", "steps": [
+            { "color": "red", "value": null },
+            { "color": "orange", "value": -110 },
+            { "color": "yellow", "value": -100 },
+            { "color": "green", "value": -90 }
+          ]},
+          "color": { "mode": "thresholds" }
+        }
+      },
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"] }, "colorMode": "background", "graphMode": "none", "textMode": "value_and_name" }
+    },
+
+    {
+      "id": 11,
+      "title": "Current PRB Util — stat (last 1h avg)",
+      "type": "stat",
+      "gridPos": { "x": 12, "y": 32, "w": 6, "h": 4 },
+      "datasource": { "type": "influxdb", "uid": "PCB376ADFC39AAFA3" },
+      "targets": [{
+        "refId": "A",
+        "datasource": { "type": "influxdb", "uid": "PCB376ADFC39AAFA3" },
+        "query": "from(bucket: \"ran_kpis\")\n  |> range(start: -1h)\n  |> filter(fn: (r) => r[\"_measurement\"] == \"ran_kpi\")\n  |> filter(fn: (r) => r[\"kpi_name\"] == \"prb_utilization_pct\")\n  |> mean()\n  |> group()"
+      }],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "thresholds": { "mode": "absolute", "steps": [
+            { "color": "green", "value": null },
+            { "color": "yellow", "value": 70 },
+            { "color": "red", "value": 85 }
+          ]},
+          "color": { "mode": "thresholds" }
+        }
+      },
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"] }, "colorMode": "background", "graphMode": "none", "textMode": "value_and_name" }
+    },
+
+    {
+      "id": 12,
+      "title": "Current DL Throughput — stat (last 1h avg)",
+      "type": "stat",
+      "gridPos": { "x": 18, "y": 32, "w": 6, "h": 4 },
+      "datasource": { "type": "influxdb", "uid": "PCB376ADFC39AAFA3" },
+      "targets": [{
+        "refId": "A",
+        "datasource": { "type": "influxdb", "uid": "PCB376ADFC39AAFA3" },
+        "query": "from(bucket: \"ran_kpis\")\n  |> range(start: -1h)\n  |> filter(fn: (r) => r[\"_measurement\"] == \"ran_kpi\")\n  |> filter(fn: (r) => r[\"kpi_name\"] == \"user_throughput_dl_mbps\")\n  |> mean()\n  |> group()"
+      }],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "Mbps",
+          "thresholds": { "mode": "absolute", "steps": [
+            { "color": "red", "value": null },
+            { "color": "yellow", "value": 10 },
+            { "color": "green", "value": 30 }
+          ]},
+          "color": { "mode": "thresholds" }
+        }
+      },
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"] }, "colorMode": "background", "graphMode": "none", "textMode": "value_and_name" }
+    },
+
+    {
+      "id": 13,
+      "title": "KPI Heatmap — PRB Utilization by Cell (last 1h)",
+      "type": "bargauge",
+      "gridPos": { "x": 0, "y": 36, "w": 24, "h": 8 },
+      "datasource": { "type": "influxdb", "uid": "PCB376ADFC39AAFA3" },
+      "targets": [{
+        "refId": "A",
+        "datasource": { "type": "influxdb", "uid": "PCB376ADFC39AAFA3" },
+        "query": "from(bucket: \"ran_kpis\")\n  |> range(start: -1h)\n  |> filter(fn: (r) => r[\"_measurement\"] == \"ran_kpi\")\n  |> filter(fn: (r) => r[\"kpi_name\"] == \"prb_utilization_pct\")\n  |> group(columns: [\"cell_id\", \"vendor\"])\n  |> mean()\n  |> map(fn: (r) => ({r with _field: r.cell_id + \" (\" + r.vendor + \")\"}))"
+      }],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "min": 0, "max": 100,
+          "thresholds": { "mode": "absolute", "steps": [
+            { "color": "green", "value": null },
+            { "color": "yellow", "value": 70 },
+            { "color": "red", "value": 85 }
+          ]},
+          "color": { "mode": "thresholds" }
+        }
+      },
+      "options": {
+        "reduceOptions": { "calcs": ["lastNotNull"] },
+        "orientation": "horizontal",
+        "displayMode": "gradient",
+        "showUnfilled": true,
+        "valueMode": "color"
+      }
+    },
+
+    {
+      "id": 14,
+      "title": "BLER % — avg per vendor",
+      "type": "timeseries",
+      "gridPos": { "x": 0, "y": 44, "w": 12, "h": 8 },
+      "datasource": { "type": "influxdb", "uid": "PCB376ADFC39AAFA3" },
+      "targets": [{
+        "refId": "A",
+        "datasource": { "type": "influxdb", "uid": "PCB376ADFC39AAFA3" },
+        "query": "from(bucket: \"ran_kpis\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r[\"_measurement\"] == \"ran_kpi\")\n  |> filter(fn: (r) => r[\"kpi_name\"] == \"bler_pct\")\n  |> aggregateWindow(every: v.windowPeriod, fn: mean, createEmpty: false)\n  |> group(columns: [\"vendor\"])\n  |> map(fn: (r) => ({r with _field: r.vendor}))"
+      }],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "color": { "mode": "palette-classic" },
+          "custom": { "lineWidth": 2, "fillOpacity": 25, "gradientMode": "opacity", "drawStyle": "line", "lineInterpolation": "smooth", "showPoints": "auto", "spanNulls": true }
+        }
+      },
+      "options": { "tooltip": { "mode": "multi" }, "legend": { "displayMode": "table", "placement": "bottom" } }
+    },
+
+    {
+      "id": 15,
+      "title": "Spectral Efficiency (bps/Hz) — avg per vendor",
+      "type": "timeseries",
+      "gridPos": { "x": 12, "y": 44, "w": 12, "h": 8 },
+      "datasource": { "type": "influxdb", "uid": "PCB376ADFC39AAFA3" },
+      "targets": [{
+        "refId": "A",
+        "datasource": { "type": "influxdb", "uid": "PCB376ADFC39AAFA3" },
+        "query": "from(bucket: \"ran_kpis\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r[\"_measurement\"] == \"ran_kpi\")\n  |> filter(fn: (r) => r[\"kpi_name\"] == \"spectral_efficiency_bps_hz\")\n  |> aggregateWindow(every: v.windowPeriod, fn: mean, createEmpty: false)\n  |> group(columns: [\"vendor\"])\n  |> map(fn: (r) => ({r with _field: r.vendor}))"
+      }],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": { "mode": "palette-classic" },
+          "custom": { "lineWidth": 2, "fillOpacity": 25, "gradientMode": "opacity", "drawStyle": "line", "lineInterpolation": "smooth", "showPoints": "auto", "spanNulls": true }
+        }
+      },
+      "options": { "tooltip": { "mode": "multi" }, "legend": { "displayMode": "table", "placement": "bottom" } }
+    }
+
+  ],
+
+  "templating": {
+    "list": [
+      {
+        "name": "vendor",
+        "label": "Vendor",
+        "type": "custom",
+        "query": "ericsson,nokia,huawei,All",
+        "current": { "text": "All", "value": "$__all" },
+        "includeAll": true,
+        "allValue": ".*",
+        "multi": false
+      }
+    ]
+  }
+}

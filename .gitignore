@@ -1,0 +1,52 @@
+# Environment variables - NEVER commit real credentials
+.env
+.env.local
+.env.*.local
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+venv/
+env/
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+.mypy_cache/
+
+# Node / frontend
+node_modules/
+frontend/node_modules/
+frontend/.next/
+frontend/dist/
+frontend/build/
+frontend/.env
+frontend/.env.local
+
+# Data files
+data/*.csv
+data/*.json
+data/*.parquet
+*.db
+*.sqlite
+
+# Logs
+*.log
+logs/
+
+# Docker volumes
+grafana_data/
+influxdb_data/
+postgres_data/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo

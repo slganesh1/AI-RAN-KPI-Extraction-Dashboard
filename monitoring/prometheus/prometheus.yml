@@ -1,0 +1,31 @@
+global:
+  scrape_interval:     15s   # scrape every 15 s
+  evaluation_interval: 15s
+  external_labels:
+    cluster: ran-local
+    env:     development
+
+scrape_configs:
+  # ── AI-RAN Backend ─────────────────────────────────────────────────────────
+  - job_name: ran_backend
+    static_configs:
+      - targets: ["backend:8000"]
+    metrics_path: /metrics
+    scrape_interval: 15s
+
+  # ── Prometheus self-monitoring ─────────────────────────────────────────────
+  - job_name: prometheus
+    static_configs:
+      - targets: ["localhost:9090"]
+
+  # ── Kafka (JMX via Telegraf or kafka-exporter) ─────────────────────────────
+  # Uncomment when kafka-exporter is added to compose:
+  # - job_name: kafka
+  #   static_configs:
+  #     - targets: ["kafka-exporter:9308"]
+
+  # ── Redis (redis-exporter) ─────────────────────────────────────────────────
+  # Uncomment when redis-exporter is added to compose:
+  # - job_name: redis
+  #   static_configs:
+  #     - targets: ["redis-exporter:9121"]

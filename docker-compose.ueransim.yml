@@ -1,0 +1,122 @@
+# UERANSIM + Open5GS 5G Core overlay
+# Usage: docker compose -f docker-compose.yml -f docker-compose.ueransim.yml up -d
+#
+# Adds:
+#   ran_open5gs      — all-in-one 5G Core (AMF/SMF/UPF/UDM/etc.)
+#   ran_mongo        — MongoDB for Open5GS subscriber DB
+#   ran_ueransim_gnb — UERANSIM gNB v3.2.8 (simulates a 5G base station)
+#   ran_ueransim_ue1 — UERANSIM UE #1 (simulated handset)
+#   ran_ueransim_ue2 — UERANSIM UE #2 (simulated handset)
+
+services:
+
+  # ── Open5GS all-in-one 5G Core ─────────────────────────────────────────────
+  open5gs:
+    image: gradiant/open5gs:2.7.0
+    container_name: ran_open5gs
+    privileged: true
+    cap_add:
+      - NET_ADMIN
+      - SYS_ADMIN
+    sysctls:
+      - net.ipv4.ip_forward=1
+    ports:
+      - "9999:9999"          # Open5GS WebUI
+      - "38412:38412/sctp"   # NGAP / N2
+    environment:
+      DB_URI: mongodb://ran_mongo:27017/open5gs
+      OPEN5GS_DB_URI: mongodb://ran_mongo:27017/open5gs
+    volumes:
+      - open5gs_data:/opt/open5gs/var
+    depends_on:
+      - mongo
+    networks:
+      ran_network:
+        aliases:
+          - open5gs
+          - ran_open5gs
+
+  # MongoDB for Open5GS subscriber database
+  mongo:
+    image: mongo:6.0
+    container_name: ran_mongo
+    volumes:
+      - mongo_data:/data/db
+    networks:
+      ran_network:
+        aliases:
+          - mongo
+          - ran_mongo
+
+  # ── UERANSIM gNB ───────────────────────────────────────────────────────────
+  ueransim_gnb:
+    image: free5gc/ueransim:latest
+    container_name: ran_ueransim_gnb
+    privileged: true
+    cap_add:
+      - NET_ADMIN
+    depends_on:
+      - open5gs
+    volumes:
+      - ./docker/ueransim/gnb.yaml:/tmp/gnb.yaml:ro
+      - ueransim_logs:/var/log/ueransim
+    entrypoint: sh
+    command: >
+      -c "mkdir -p /var/log/ueransim &&
+          sleep 8 &&
+          /ueransim/nr-gnb -c /tmp/gnb.yaml 2>&1 | tee /var/log/ueransim/gnb.log"
+    networks:
+      ran_network:
+        aliases:
+          - ran_ueransim_gnb
+        ipv4_address: 172.21.0.100
+
+  # ── UERANSIM UE #1 ─────────────────────────────────────────────────────────
+  ueransim_ue1:
+    image: free5gc/ueransim:latest
+    container_name: ran_ueransim_ue1
+    cap_add:
+      - NET_ADMIN
+    depends_on:
+      - ueransim_gnb
+    volumes:
+      - ./docker/ueransim/ue1.yaml:/tmp/ue.yaml:ro
+      - ueransim_logs:/var/log/ueransim
+    entrypoint: sh
+    command: >
+      -c "sleep 20 &&
+          /ueransim/nr-ue -c /tmp/ue.yaml 2>&1 | tee /var/log/ueransim/ue1.log"
+    networks:
+      - ran_network
+
+  # ── UERANSIM UE #2 ─────────────────────────────────────────────────────────
+  ueransim_ue2:
+    image: free5gc/ueransim:latest
+    container_name: ran_ueransim_ue2
+    cap_add:
+      - NET_ADMIN
+    depends_on:
+      - ueransim_gnb
+    volumes:
+      - ./docker/ueransim/ue2.yaml:/tmp/ue.yaml:ro
+      - ueransim_logs:/var/log/ueransim
+    entrypoint: sh
+    command: >
+      -c "sleep 25 &&
+          /ueransim/nr-ue -c /tmp/ue.yaml 2>&1 | tee /var/log/ueransim/ue2.log"
+    networks:
+      - ran_network
+
+  # ── Backend gets the shared log volume ─────────────────────────────────────
+  backend:
+    volumes:
+      - ueransim_logs:/app/data/ueransim_logs:ro
+
+volumes:
+  open5gs_data:
+  mongo_data:
+  ueransim_logs:
+
+networks:
+  ran_network:
+    driver: bridge

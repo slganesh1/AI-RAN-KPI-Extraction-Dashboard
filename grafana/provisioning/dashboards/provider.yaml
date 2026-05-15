@@ -1,0 +1,3 @@
+apiVersion: 1
+# Intentionally empty — dashboards.yml is the sole provider to avoid duplicate UID conflicts
+providers: []

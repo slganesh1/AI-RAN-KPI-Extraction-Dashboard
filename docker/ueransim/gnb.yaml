@@ -1,0 +1,20 @@
+# UERANSIM gNB configuration — connects to Open5GS AMF
+mcc: '999'
+mnc: '70'
+
+nci: '0x000000010'
+idLength: 32
+tac: 1
+
+linkIp: 172.21.0.100
+ngapIp: 172.21.0.100
+gtpIp: 172.21.0.100
+
+amfConfigs:
+  - address: ran_open5gs
+    port: 38412
+
+slices:
+  - sst: 1
+
+ignoreStreamIds: true

@@ -1,0 +1,44 @@
+apiVersion: 1
+
+datasources:
+  # ── Prometheus (metrics) ───────────────────────────────────────────────────
+  - name: Prometheus
+    type: prometheus
+    uid: prometheus
+    access: proxy
+    url: http://prometheus:9090
+    isDefault: true
+    editable: false
+    jsonData:
+      timeInterval: "15s"
+      httpMethod: POST
+
+  # ── Jaeger (distributed traces) ────────────────────────────────────────────
+  - name: Jaeger
+    type: jaeger
+    uid: jaeger
+    access: proxy
+    url: http://jaeger:16686
+    editable: false
+    jsonData:
+      tracesToLogsV2:
+        datasourceUid: loki
+        spanStartTimeShift: "-1h"
+        spanEndTimeShift:   "1h"
+        filterByTraceID:    true
+        filterBySpanID:     false
+
+  # ── InfluxDB (raw KPI time-series) ─────────────────────────────────────────
+  - name: InfluxDB
+    type: influxdb
+    uid: influxdb
+    access: proxy
+    url: http://influxdb:8086
+    editable: false
+    jsonData:
+      version:      Flux
+      organization: ran-org
+      defaultBucket: ran_kpis
+      tlsSkipVerify: true
+    secureJsonData:
+      token: ran-super-secret-token

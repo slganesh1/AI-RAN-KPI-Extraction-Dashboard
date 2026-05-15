@@ -1,0 +1,16 @@
+apiVersion: 1
+
+datasources:
+  - name: InfluxDB-RAN
+    type: influxdb
+    access: proxy
+    url: http://influxdb:8086
+    jsonData:
+      version: Flux
+      organization: ran-org
+      defaultBucket: ran_kpis
+      tlsSkipVerify: true
+    secureJsonData:
+      token: ran-super-secret-token
+    isDefault: false
+    editable: true
